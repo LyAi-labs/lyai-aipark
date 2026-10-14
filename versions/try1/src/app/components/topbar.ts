@@ -85,6 +85,18 @@ import { ProjectPipelineStatus } from '../models/studio.models';
           <span class="text-[10px] text-zinc-600">/ {{ studio.authorizedBudgetEur() | number:'1.0-0' }} €</span>
         </div>
 
+        <!-- Interactive App Tutorial / Guide Button -->
+        <button
+          type="button"
+          (click)="studio.isTutorialModalOpen.set(true)"
+          class="flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/20 transition-all shadow-sm"
+          title="Ver Tutorial interactivo y guía completa de cada botón"
+        >
+          <mat-icon class="!text-sm !w-4 !h-4 text-amber-400 leading-none">school</mat-icon>
+          <span class="hidden xl:inline">Tutorial & Guía</span>
+          <span class="xl:hidden">Tutorial</span>
+        </button>
+
         <!-- Export Project Button -->
         <button
           type="button"

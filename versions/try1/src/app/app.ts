@@ -22,6 +22,7 @@ import { WizardModal } from './components/wizard-modal';
 import { CostModal } from './components/cost-modal';
 import { ExportModal } from './components/export-modal';
 import { PipelineModal } from './components/pipeline-modal';
+import { TutorialModal } from './components/tutorial-modal';
 
 @Component({
   selector: 'app-root',
@@ -47,7 +48,8 @@ import { PipelineModal } from './components/pipeline-modal';
     WizardModal,
     CostModal,
     ExportModal,
-    PipelineModal
+    PipelineModal,
+    TutorialModal
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',

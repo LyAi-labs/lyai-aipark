@@ -85,6 +85,11 @@
   @if (studio.isPipelineModalOpen()) {
     <app-pipeline-modal (close)="studio.isPipelineModalOpen.set(false)"></app-pipeline-modal>
   }
+
+  <!-- Interactive Tutorial & Button Guide Modal -->
+  @if (studio.isTutorialModalOpen()) {
+    <app-tutorial-modal (close)="studio.isTutorialModalOpen.set(false)"></app-tutorial-modal>
+  }
 </div>
 
 

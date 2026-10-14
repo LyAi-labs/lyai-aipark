@@ -77,6 +77,7 @@ export class Studio {
   authorizedBudgetEur = signal<number>(5.00);
   isExportModalOpen = signal<boolean>(false);
   isPipelineModalOpen = signal<boolean>(false);
+  isTutorialModalOpen = signal<boolean>(false);
   activePipeline = signal<any | null>(null);
   isPipelineRunning = signal<boolean>(false);
 

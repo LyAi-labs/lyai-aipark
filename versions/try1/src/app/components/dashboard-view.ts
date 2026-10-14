@@ -27,6 +27,16 @@ import { Studio } from '../services/studio';
         <div class="flex items-center gap-3">
           <button
             type="button"
+            (click)="studio.isTutorialModalOpen.set(true)"
+            class="flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500/20 transition-colors shadow-sm"
+            title="Abre la guía interactiva explicando cada botón de la aplicación"
+          >
+            <mat-icon class="!text-base !w-4 !h-4 text-amber-400">school</mat-icon>
+            <span>Tutorial & Guía de Botones</span>
+          </button>
+
+          <button
+            type="button"
             (click)="newProject.emit()"
             class="flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-amber-400 transition-colors shadow-sm"
           >
