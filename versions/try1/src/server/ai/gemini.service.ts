@@ -61,7 +61,7 @@ export class GeminiService implements AIProvider {
    */
   private async generateWithTimeout(
     params: { model: string; contents: any[]; config?: any },
-    timeoutMs = 15000
+    timeoutMs = 60000
   ) {
     if (!this.client) throw new Error('Gemini client not initialized');
     let timeoutHandle: NodeJS.Timeout | undefined;
