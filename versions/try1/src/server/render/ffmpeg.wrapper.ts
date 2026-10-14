@@ -294,47 +294,46 @@ export function buildStorybookFilter(params: {
   const boldFontParam = boldFont ? `:fontfile=${boldFont}` : '';
   const regularFontParam = regularFont ? `:fontfile=${regularFont}` : '';
 
-  // Base parchment background (warm creamy tone #FBF8EE)
-  let filter = `color=c=0xFBF8EE:s=${width}x${height}:d=${duration}:r=${fps}[bg];`;
+  // Base parchment background (warm creamy tone #F8F5EC)
+  let filter = `color=c=0xF8F5EC:s=${width}x${height}:d=${duration}:r=${fps}[bg];`;
 
-  // Scale illustration to 1280x660 with elegant cream letterbox padding
-  filter += `[0:v]scale=1280:660:force_original_aspect_ratio=decrease,pad=1280:660:(ow-iw)/2:(oh-ih)/2:color=0xEDE6D6[img];`;
+  // Scale illustration to 1540x866 with elegant cream letterbox padding
+  filter += `[0:v]scale=1540:866:force_original_aspect_ratio=decrease,pad=1540:866:(ow-iw)/2:(oh-ih)/2:color=0xEDE6D6[img];`;
 
-  // Overlay illustration onto parchment canvas
-  filter += `[bg][img]overlay=x=(W-w)/2:y=125[v0];`;
+  // Overlay illustration onto parchment canvas (centered, y=68)
+  filter += `[bg][img]overlay=x=(W-w)/2:y=68[v0];`;
 
-  // Outer gold border (6px) and inner accent border (2px)
-  filter += `[v0]drawbox=x=30:y=30:w=${width - 60}:h=${height - 60}:color=0xC5A059:t=6,`;
-  filter += `drawbox=x=42:y=42:w=${width - 84}:h=${height - 84}:color=0xDFD7BF:t=2,`;
-
-  // Translucent dialogue card at bottom
-  filter += `drawbox=x=200:y=805:w=1520:h=175:color=0xFAF5E8@0.9:t=fill,`;
-  filter += `drawbox=x=200:y=805:w=1520:h=175:color=0xC5A059:t=2`;
+  // Gold border around illustration (3px) and bottom card (100px height)
+  filter += `[v0]drawbox=x=188:y=66:w=1544:h=870:color=0xC5A059:t=3,`;
+  filter += `drawbox=x=190:y=950:w=1540:h=100:color=0xFAF5E8@0.95:t=fill,`;
+  filter += `drawbox=x=190:y=950:w=1540:h=100:color=0xC5A059:t=2`;
 
   // Book title in header
   if (bookTitle) {
     const escTitle = escapeFfmpegFilterText(bookTitle);
-    filter += `,drawtext=text='${escTitle}':fontcolor=0x4A3B2C:fontsize=32:x=(w-text_w)/2:y=65${boldFontParam}`;
+    filter += `,drawtext=text='${escTitle}':fontcolor=0x4A3B2C:fontsize=28:x=(w-text_w)/2:y=24${boldFontParam}`;
   }
 
-  // Page number footer
+  // Page number header / top-right
   if (pageNumber !== undefined && pageNumber > 0) {
     const pageText = escapeFfmpegFilterText(`- Página ${pageNumber} -`);
-    filter += `,drawtext=text='${pageText}':fontcolor=0x786C5E:fontsize=22:x=(w-text_w)/2:y=1030${regularFontParam}`;
+    filter += `,drawtext=text='${pageText}':fontcolor=0x786C5E:fontsize=20:x=1640:y=28${regularFontParam}`;
   }
 
-  // Dialogue text wrapped inside bottom card (up to 3 lines)
+  // Dialogue text wrapped inside bottom card
   const rawText = dialogue?.trim() || '';
   if (rawText) {
-    const lines = wrapDialogueText(rawText, 70).slice(0, 3);
-    const startY = lines.length === 1 ? 880 : lines.length === 2 ? 855 : 835;
-    const lineHeight = 42;
-
-    lines.forEach((line, idx) => {
-      const escLine = escapeFfmpegFilterText(line);
-      const y = startY + idx * lineHeight;
-      filter += `,drawtext=text='${escLine}':fontcolor=0x26221F:fontsize=28:x=(w-text_w)/2:y=${y}${regularFontParam}`;
-    });
+    const lines = wrapDialogueText(rawText, 72).slice(0, 2);
+    if (lines.length === 1) {
+      const escLine = escapeFfmpegFilterText(lines[0]);
+      filter += `,drawtext=text='${escLine}':fontcolor=0x26221F:fontsize=28:x=(w-text_w)/2:y=985${regularFontParam}`;
+    } else {
+      lines.forEach((line, idx) => {
+        const escLine = escapeFfmpegFilterText(line);
+        const y = 965 + idx * 34;
+        filter += `,drawtext=text='${escLine}':fontcolor=0x26221F:fontsize=26:x=(w-text_w)/2:y=${y}${regularFontParam}`;
+      });
+    }
   }
 
   filter += `[vout]`;
