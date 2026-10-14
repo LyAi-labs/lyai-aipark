@@ -21,6 +21,8 @@ const StartPipelineSchema = z.object({
   sceneCount: z.number().int().min(1).max(10).optional().default(3),
   language: z.string().optional().default('es-ES'),
   visualStyle: z.string().optional().default('3D Cartoon Pixar/Illumination'),
+  templateStyle: z.enum(['standard', 'storybook']).optional().default('storybook'),
+  transitionType: z.enum(['cut', 'slideleft', 'wipeleft', 'smoothleft', 'fade']).optional().default('slideleft'),
   autoPublishYouTube: z.boolean().optional().default(true),
   privacyStatus: z.enum(['private', 'unlisted', 'public']).optional().default('private'),
   forceBypassQcForTesting: z.boolean().optional().default(false),

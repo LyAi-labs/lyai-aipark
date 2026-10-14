@@ -266,3 +266,64 @@ export function generateSyntheticVoiceWave(
     sampleRate,
   };
 }
+
+/**
+ * Synthesizes a realistic paper page-turn rustle sound (SFX) as a 16-bit PCM WAV.
+ * Implements high-pass filtered noise with a fast-attack exponential decay envelope.
+ */
+export function synthesizePageTurnSound(options: { sampleRate?: number; durationSeconds?: number } = {}): {
+  buffer: Buffer;
+  durationSeconds: number;
+  sampleRate: number;
+} {
+  const sampleRate = options.sampleRate ?? 44100;
+  const durationSeconds = options.durationSeconds ?? 0.45;
+  const totalSamples = Math.floor(sampleRate * durationSeconds);
+  const pcmData = Buffer.alloc(totalSamples * 2);
+
+  // Simple 1-pole high-pass filter state to remove rumble and isolate paper friction
+  let prevInput = 0;
+  let prevOutput = 0;
+  const alpha = 0.85;
+
+  for (let i = 0; i < totalSamples; i++) {
+    const t = i / sampleRate;
+
+    // Fast attack (30ms) + curved exponential release
+    let envelope = 0;
+    if (t < 0.03) {
+      envelope = t / 0.03;
+    } else {
+      const decayT = (t - 0.03) / (durationSeconds - 0.03);
+      envelope = Math.pow(Math.max(0, 1 - decayT), 2.2);
+    }
+
+    // White noise generator
+    const rawNoise = Math.random() * 2 - 1;
+
+    // High-pass filter
+    const hpOutput = alpha * (prevOutput + rawNoise - prevInput);
+    prevInput = rawNoise;
+    prevOutput = hpOutput;
+
+    // Slight whoosh pitch bend modulation
+    const whoosh = Math.sin(Math.PI * (t / durationSeconds));
+    const sampleVal = Math.round(hpOutput * envelope * (0.7 + 0.3 * whoosh) * 16000);
+
+    pcmData.writeInt16LE(Math.max(-32767, Math.min(32767, sampleVal)), i * 2);
+  }
+
+  const header = createWavHeader({
+    numChannels: 1,
+    sampleRate,
+    bitsPerSample: 16,
+    dataSize: pcmData.length,
+  });
+
+  return {
+    buffer: Buffer.concat([header, pcmData]),
+    durationSeconds,
+    sampleRate,
+  };
+}
+

@@ -332,6 +332,10 @@ export class RenderService {
         const audioPath = join(tempDir, `scene_${i}_audio.wav`);
         const clipPath = join(tempDir, `scene_${i}_clip.mp4`);
 
+        const templateStyle = scene.templateStyle || input.options?.templateStyle || 'standard';
+        const bookTitle = scene.bookTitle || input.options?.bookTitle || input.title;
+        const pageNumber = scene.pageNumber ?? (i + 1);
+
         await renderSceneClip({
           imagePath,
           audioPath,
@@ -342,6 +346,11 @@ export class RenderService {
           height,
           fps,
           abortSignal: signal,
+          templateStyle,
+          bookTitle,
+          pageNumber,
+          dialogue: scene.dialogue || scene.narration || '',
+          speaker: scene.speaker,
         });
 
         sceneClipsPaths.push(clipPath);
@@ -355,7 +364,17 @@ export class RenderService {
       // STEP 5: CONCATENATE TIMELINE
       this.updateStep(job, 'CONCAT_TIMELINE', 'PROCESSING', 75, 'Ensamblando escenas en línea de tiempo contigua...');
       const concatenatedVideoPath = join(tempDir, 'timeline_video.mp4');
-      await concatSceneClips(sceneClipsPaths, concatenatedVideoPath, tempDir, signal);
+
+      const transitionType = input.options?.transitionType ?? (input.options?.templateStyle === 'storybook' ? 'slideleft' : 'cut');
+      const transitionDuration = input.options?.transitionDuration ?? 0.6;
+      const clipDurations = input.scenes.map((s) => Math.max(1, s.duration));
+
+      await concatSceneClips(sceneClipsPaths, concatenatedVideoPath, tempDir, signal, {
+        transitionType,
+        transitionDuration,
+        clipDurations,
+        fps,
+      });
 
       this.updateStep(job, 'CONCAT_TIMELINE', 'COMPLETED', 80, 'Línea de tiempo ensamblada.');
 

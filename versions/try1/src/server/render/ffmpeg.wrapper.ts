@@ -9,11 +9,11 @@
  */
 
 import { spawn, execFileSync } from 'node:child_process';
-import { promises as fs } from 'node:fs';
+import { promises as fs, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { config } from '../config';
 import { logger } from '../utils/logger';
-import { MotionEffect } from './render.types';
+import { MotionEffect, TemplateStyle, TransitionEffect } from './render.types';
 
 export interface FfmpegCapabilities {
   available: boolean;
@@ -33,6 +33,18 @@ export interface SceneClipRenderOptions {
   fps?: number; // default 24
   abortSignal?: AbortSignal;
   onProgress?: (progressPercent: number) => void;
+  templateStyle?: TemplateStyle;
+  bookTitle?: string;
+  pageNumber?: number;
+  dialogue?: string;
+  speaker?: string;
+}
+
+export interface ConcatClipOptions {
+  transitionType?: TransitionEffect;
+  transitionDuration?: number;
+  clipDurations?: number[];
+  fps?: number;
 }
 
 export interface MixAudioOptions {
@@ -200,7 +212,138 @@ export function buildMotionFilter(
 }
 
 /**
+ * Resolves local Truetype DejaVu Serif or Sans font path for storybook rendering.
+ */
+export function resolveStorybookFont(isBold = false): string {
+  const candidateDirs = [
+    '/usr/share/fonts/dejavu',
+    '/usr/share/fonts/truetype/dejavu',
+  ];
+  const filename = isBold ? 'DejaVuSerif-Bold.ttf' : 'DejaVuSerif.ttf';
+  for (const dir of candidateDirs) {
+    const full = `${dir}/${filename}`;
+    if (existsSync(full)) {
+      return full;
+    }
+  }
+  for (const dir of candidateDirs) {
+    const full = `${dir}/${isBold ? 'DejaVuSans-Bold.ttf' : 'DejaVuSans.ttf'}`;
+    if (existsSync(full)) {
+      return full;
+    }
+  }
+  return '';
+}
+
+/**
+ * Escapes characters that are special in FFmpeg filter string syntax.
+ */
+export function escapeFfmpegFilterText(text: string): string {
+  return text
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/:/g, '\\:')
+    .replace(/,/g, '\\,')
+    .replace(/;/g, '\\;')
+    .replace(/%/g, '\\%');
+}
+
+/**
+ * Splits dialogue text into balanced lines for storybook reading.
+ */
+export function wrapDialogueText(text: string, maxCharsPerLine = 70): string[] {
+  const clean = text.trim();
+  if (!clean) return [];
+  const words = clean.split(/\s+/);
+  const lines: string[] = [];
+  let currentLine = '';
+
+  for (const word of words) {
+    if (!currentLine) {
+      currentLine = word;
+    } else if ((currentLine + ' ' + word).length <= maxCharsPerLine) {
+      currentLine += ' ' + word;
+    } else {
+      lines.push(currentLine);
+      currentLine = word;
+    }
+  }
+  if (currentLine) {
+    lines.push(currentLine);
+  }
+  return lines;
+}
+
+/**
+ * Builds the FFmpeg filter complex for a warm parchment storybook page.
+ */
+export function buildStorybookFilter(params: {
+  width: number;
+  height: number;
+  duration: number;
+  fps: number;
+  bookTitle?: string;
+  pageNumber?: number;
+  dialogue?: string;
+  speaker?: string;
+}): string {
+  const { width, height, duration, fps, bookTitle, pageNumber, dialogue } = params;
+  const boldFont = resolveStorybookFont(true);
+  const regularFont = resolveStorybookFont(false);
+
+  const boldFontParam = boldFont ? `:fontfile=${boldFont}` : '';
+  const regularFontParam = regularFont ? `:fontfile=${regularFont}` : '';
+
+  // Base parchment background (warm creamy tone #FBF8EE)
+  let filter = `color=c=0xFBF8EE:s=${width}x${height}:d=${duration}:r=${fps}[bg];`;
+
+  // Scale illustration to 1280x660 with elegant cream letterbox padding
+  filter += `[0:v]scale=1280:660:force_original_aspect_ratio=decrease,pad=1280:660:(ow-iw)/2:(oh-ih)/2:color=0xEDE6D6[img];`;
+
+  // Overlay illustration onto parchment canvas
+  filter += `[bg][img]overlay=x=(W-w)/2:y=125[v0];`;
+
+  // Outer gold border (6px) and inner accent border (2px)
+  filter += `[v0]drawbox=x=30:y=30:w=${width - 60}:h=${height - 60}:color=0xC5A059:t=6,`;
+  filter += `drawbox=x=42:y=42:w=${width - 84}:h=${height - 84}:color=0xDFD7BF:t=2,`;
+
+  // Translucent dialogue card at bottom
+  filter += `drawbox=x=200:y=805:w=1520:h=175:color=0xFAF5E8@0.9:t=fill,`;
+  filter += `drawbox=x=200:y=805:w=1520:h=175:color=0xC5A059:t=2`;
+
+  // Book title in header
+  if (bookTitle) {
+    const escTitle = escapeFfmpegFilterText(bookTitle);
+    filter += `,drawtext=text='${escTitle}':fontcolor=0x4A3B2C:fontsize=32:x=(w-text_w)/2:y=65${boldFontParam}`;
+  }
+
+  // Page number footer
+  if (pageNumber !== undefined && pageNumber > 0) {
+    const pageText = escapeFfmpegFilterText(`- Página ${pageNumber} -`);
+    filter += `,drawtext=text='${pageText}':fontcolor=0x786C5E:fontsize=22:x=(w-text_w)/2:y=1030${regularFontParam}`;
+  }
+
+  // Dialogue text wrapped inside bottom card (up to 3 lines)
+  const rawText = dialogue?.trim() || '';
+  if (rawText) {
+    const lines = wrapDialogueText(rawText, 70).slice(0, 3);
+    const startY = lines.length === 1 ? 880 : lines.length === 2 ? 855 : 835;
+    const lineHeight = 42;
+
+    lines.forEach((line, idx) => {
+      const escLine = escapeFfmpegFilterText(line);
+      const y = startY + idx * lineHeight;
+      filter += `,drawtext=text='${escLine}':fontcolor=0x26221F:fontsize=28:x=(w-text_w)/2:y=${y}${regularFontParam}`;
+    });
+  }
+
+  filter += `[vout]`;
+  return filter;
+}
+
+/**
  * Renders an individual scene clip combining image (PNG) + voice audio (WAV) into an MP4 segment.
+ * Supports standard animation motion or illustrated Storybook page layout.
  */
 export async function renderSceneClip(options: SceneClipRenderOptions): Promise<void> {
   const width = options.width ?? 1920;
@@ -208,8 +351,58 @@ export async function renderSceneClip(options: SceneClipRenderOptions): Promise<
   const fps = options.fps ?? 24;
   const duration = Math.max(1, options.duration);
 
-  // If motion is requested, zoompan requires larger virtual canvas or standard filter
-  // For absolute speed and stability, we use padFilter with fallback
+  // If Storybook layout is active, composite the illustrated book page
+  if (options.templateStyle === 'storybook') {
+    const filterComplex = buildStorybookFilter({
+      width,
+      height,
+      duration,
+      fps,
+      bookTitle: options.bookTitle,
+      pageNumber: options.pageNumber,
+      dialogue: options.dialogue,
+      speaker: options.speaker,
+    });
+
+    const args: string[] = [
+      '-y',
+      '-loop', '1',
+      '-framerate', `${fps}`,
+      '-t', `${duration}`,
+      '-i', options.imagePath,
+    ];
+
+    if (options.audioPath) {
+      args.push('-i', options.audioPath);
+    } else {
+      args.push('-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo');
+    }
+
+    args.push(
+      '-filter_complex', filterComplex,
+      '-map', '[vout]',
+      '-map', '1:a',
+      '-af', `apad=whole_dur=${duration}`,
+      '-c:v', 'libx264',
+      '-preset', 'fast',
+      '-crf', '22',
+      '-pix_fmt', 'yuv420p',
+      '-r', `${fps}`,
+      '-c:a', 'aac',
+      '-b:a', '192k',
+      '-t', `${duration}`,
+      options.outputPath
+    );
+
+    await runFfmpegCommand(args, {
+      totalDurationSeconds: duration,
+      abortSignal: options.abortSignal,
+      onProgress: options.onProgress,
+    });
+    return;
+  }
+
+  // Standard pipeline motion filter
   const videoFilter = buildMotionFilter(options.motionType, width, height, duration, fps);
 
   const args: string[] = [
@@ -223,12 +416,12 @@ export async function renderSceneClip(options: SceneClipRenderOptions): Promise<
   if (options.audioPath) {
     args.push('-i', options.audioPath);
   } else {
-    // Generate silent audio track
     args.push('-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo');
   }
 
   args.push(
     '-vf', videoFilter,
+    '-af', `apad=whole_dur=${duration}`,
     '-c:v', 'libx264',
     '-preset', 'fast',
     '-crf', '22',
@@ -236,7 +429,6 @@ export async function renderSceneClip(options: SceneClipRenderOptions): Promise<
     '-r', `${fps}`,
     '-c:a', 'aac',
     '-b:a', '192k',
-    '-shortest',
     '-t', `${duration}`,
     options.outputPath
   );
@@ -249,26 +441,119 @@ export async function renderSceneClip(options: SceneClipRenderOptions): Promise<
 }
 
 /**
- * Concatenates rendered scene MP4 segments into a unified timeline using FFmpeg concat demuxer.
- * Operates without video re-encoding (-c copy) for maximal speed and fidelity.
+ * Concatenates rendered scene MP4 segments into a unified timeline.
+ * Supports page-turn animated transitions (xfade + acrossfade) or lossless concat demuxing (-c copy).
  */
 export async function concatSceneClips(
   clipPaths: string[],
   outputConcatPath: string,
   tempDir: string,
-  abortSignal?: AbortSignal
+  abortSignal?: AbortSignal,
+  concatOptions?: ConcatClipOptions
 ): Promise<void> {
   if (clipPaths.length === 0) {
     throw new Error('No clip paths provided for concatenation');
   }
 
   if (clipPaths.length === 1) {
-    // Single clip — copy directly
     await fs.copyFile(clipPaths[0], outputConcatPath);
     return;
   }
 
-  // Create concat manifest file with safe POSIX-formatted paths
+  const transitionType = concatOptions?.transitionType;
+  const isTransitionActive = transitionType && transitionType !== 'cut';
+
+  if (isTransitionActive && clipPaths.length >= 2) {
+    const rawTransitionDuration = concatOptions.transitionDuration ?? 0.6;
+
+    // Probe actual duration of rendered clip segments via ffprobe
+    const ffprobePath = config.ffmpeg?.ffprobePath || 'ffprobe';
+    const probedDurations: number[] = [];
+    for (let i = 0; i < clipPaths.length; i++) {
+      try {
+        const out = execFileSync(ffprobePath, [
+          '-v', 'error',
+          '-show_entries', 'format=duration',
+          '-of', 'default=noprint_wrappers=1:nokey=1',
+          clipPaths[i]
+        ], { encoding: 'utf8', timeout: 5000 });
+        const val = parseFloat(out.trim());
+        probedDurations.push(!isNaN(val) && val > 0 ? val : (concatOptions?.clipDurations?.[i] || 4));
+      } catch {
+        probedDurations.push(concatOptions?.clipDurations?.[i] || 4);
+      }
+    }
+    const clipDurations = probedDurations;
+
+    // Ensure transition duration is safe for the shortest clip
+    const minClipDuration = Math.min(...clipDurations);
+    const transitionDuration = Math.min(rawTransitionDuration, Math.max(0.2, (minClipDuration - 0.2) / 2));
+
+    const n = clipPaths.length;
+    // Calculate transition offsets: offset_k = sum_{j=0}^{k}(D_j) - (k+1)*T
+    const offsets: number[] = [];
+    let cumulative = 0;
+    for (let k = 0; k < n - 1; k++) {
+      cumulative += clipDurations[k];
+      const offset = Math.max(0.1, Number((cumulative - (k + 1) * transitionDuration).toFixed(3)));
+      offsets.push(offset);
+    }
+
+    // Build xfade and acrossfade chains
+    const filterParts: string[] = [];
+    if (n === 2) {
+      filterParts.push(
+        `[0:v][1:v]xfade=transition=${transitionType}:duration=${transitionDuration}:offset=${offsets[0]}[vout]`,
+        `[0:a][1:a]acrossfade=d=${transitionDuration}[aout]`
+      );
+    } else {
+      // First pair
+      filterParts.push(
+        `[0:v][1:v]xfade=transition=${transitionType}:duration=${transitionDuration}:offset=${offsets[0]}[v1]`,
+        `[0:a][1:a]acrossfade=d=${transitionDuration}[a1]`
+      );
+
+      // Intermediate pairs
+      for (let i = 2; i < n - 1; i++) {
+        const prevIdx = i - 1;
+        filterParts.push(
+          `[v${prevIdx}][${i}:v]xfade=transition=${transitionType}:duration=${transitionDuration}:offset=${offsets[i - 1]}[v${i}]`,
+          `[a${prevIdx}][${i}:a]acrossfade=d=${transitionDuration}[a${i}]`
+        );
+      }
+
+      // Final pair
+      const lastInput = n - 1;
+      const lastPrev = n - 2;
+      filterParts.push(
+        `[v${lastPrev}][${lastInput}:v]xfade=transition=${transitionType}:duration=${transitionDuration}:offset=${offsets[lastPrev]}[vout]`,
+        `[a${lastPrev}][${lastInput}:a]acrossfade=d=${transitionDuration}[aout]`
+      );
+    }
+
+    const args: string[] = ['-y'];
+    for (const clip of clipPaths) {
+      args.push('-i', clip);
+    }
+
+    args.push(
+      '-filter_complex', filterParts.join(';'),
+      '-map', '[vout]',
+      '-map', '[aout]',
+      '-c:v', 'libx264',
+      '-preset', 'fast',
+      '-crf', '22',
+      '-pix_fmt', 'yuv420p',
+      '-c:a', 'aac',
+      '-b:a', '192k',
+      outputConcatPath
+    );
+
+    await runFfmpegCommand(args, { abortSignal });
+    return;
+  }
+
+  // Default: lossless demuxer (-c copy)
   const manifestPath = join(tempDir, 'concat_manifest.txt');
   const manifestContent = clipPaths
     .map((p) => `file '${p.replace(/\\/g, '/')}'`)

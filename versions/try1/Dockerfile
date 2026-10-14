@@ -13,7 +13,7 @@ RUN npx ng build --base-href=/try1/ --deploy-url=/try1/
 FROM node:20-alpine
 WORKDIR /app
 ENV NODE_ENV=production
-RUN apk add --no-cache openssl ffmpeg
+RUN apk add --no-cache openssl ffmpeg font-dejavu poppler-utils
 COPY --from=build /app/dist/app ./dist/app
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/prisma ./prisma

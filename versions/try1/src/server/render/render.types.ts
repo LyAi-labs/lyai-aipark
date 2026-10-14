@@ -11,6 +11,8 @@ import { z } from 'zod';
 export type RenderResolution = '1080p' | '720p';
 export type MotionEffect = 'pan-left' | 'pan-right' | 'zoom-in' | 'zoom-out' | 'static' | 'ken-burns';
 export type RenderJobStatus = 'PENDING' | 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
+export type TemplateStyle = 'standard' | 'storybook';
+export type TransitionEffect = 'cut' | 'slideleft' | 'wipeleft' | 'smoothleft' | 'fade';
 
 export interface RenderSceneInput {
   sceneId: string;
@@ -26,6 +28,9 @@ export interface RenderSceneInput {
   narration?: string;
   speaker?: string;
   motionType?: MotionEffect;
+  templateStyle?: TemplateStyle;
+  bookTitle?: string;
+  pageNumber?: number;
 }
 
 export interface RenderOptions {
@@ -36,6 +41,10 @@ export interface RenderOptions {
   sfxVolume?: number;   // 0.0 to 1.0 (default: 0.5)
   includeSubtitles?: boolean; // default: true
   generateMusicIfMissing?: boolean; // default: true
+  templateStyle?: TemplateStyle; // default: 'standard'
+  bookTitle?: string;
+  transitionType?: TransitionEffect; // default: 'slideleft' for storybook, 'cut' for standard
+  transitionDuration?: number; // default: 0.6 seconds
 }
 
 export interface StartRenderInput {
@@ -113,6 +122,9 @@ export const SceneInputSchema = z.object({
   narration: z.string().default(''),
   speaker: z.string().optional(),
   motionType: z.enum(['pan-left', 'pan-right', 'zoom-in', 'zoom-out', 'static', 'ken-burns']).default('static'),
+  templateStyle: z.enum(['standard', 'storybook']).default('standard').optional(),
+  bookTitle: z.string().optional(),
+  pageNumber: z.number().int().min(1).optional(),
 });
 
 export const RenderOptionsSchema = z.object({
@@ -123,6 +135,10 @@ export const RenderOptionsSchema = z.object({
   sfxVolume: z.number().min(0).max(1).default(0.5),
   includeSubtitles: z.boolean().default(true),
   generateMusicIfMissing: z.boolean().default(true),
+  templateStyle: z.enum(['standard', 'storybook']).default('standard'),
+  bookTitle: z.string().optional(),
+  transitionType: z.enum(['cut', 'slideleft', 'wipeleft', 'smoothleft', 'fade']).default('slideleft'),
+  transitionDuration: z.number().min(0.1).max(2.0).default(0.6),
 });
 
 export const StartRenderRequestSchema = z.object({

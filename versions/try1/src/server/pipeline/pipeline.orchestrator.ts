@@ -388,6 +388,12 @@ export class PipelineOrchestrator {
           scenes: renderScenes.length > 0 ? renderScenes : [
             { sceneId: 'sc_1', index: 1, duration: 4, dialogue: '¡Hola!', speaker: 'Milo' },
           ],
+          options: {
+            templateStyle: state.config.templateStyle || 'storybook',
+            bookTitle: state.artifacts.story?.title || state.config.title || 'Cuento Infantil',
+            transitionType: state.config.transitionType || 'slideleft',
+            transitionDuration: 0.6,
+          },
         });
 
         // Poll until render completion

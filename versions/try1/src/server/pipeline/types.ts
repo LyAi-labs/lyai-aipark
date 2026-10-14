@@ -3,6 +3,8 @@
  * Production-ready types for the 1-click autonomous audiovisual pipeline.
  */
 
+import type { TemplateStyle, TransitionEffect } from '../render/render.types';
+
 export type PipelineStepName =
   | 'SCRIPTING'
   | 'VOICE_SYNTHESIS'
@@ -39,6 +41,8 @@ export interface PipelineConfig {
   sceneCount?: number;
   language?: string;
   visualStyle?: string;
+  templateStyle?: TemplateStyle;
+  transitionType?: TransitionEffect;
 
   // Guardrails & Execution options
   autoPublishYouTube?: boolean;
