@@ -311,7 +311,11 @@ import { Studio } from '../services/studio';
 
               <div class="aspect-video w-full rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950 shadow-inner">
                 @if (proj.thumbnailUrl) {
-                  <div [innerHTML]="proj.thumbnailUrl" class="w-full h-full object-cover"></div>
+                  @if (proj.thumbnailUrl.startsWith('<svg') || proj.thumbnailUrl.startsWith('<?xml')) {
+                    <div [innerHTML]="proj.thumbnailUrl" class="w-full h-full object-cover"></div>
+                  } @else {
+                    <img [src]="proj.thumbnailUrl" class="w-full h-full object-cover" alt="Miniatura YouTube" />
+                  }
                 }
               </div>
 

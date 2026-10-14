@@ -53,7 +53,11 @@ import { Project } from '../models/studio.models';
               <!-- Thumbnail Banner -->
               <div class="aspect-video w-full rounded-xl overflow-hidden bg-black border border-zinc-800 shadow-inner relative">
                 @if (proj.thumbnailUrl) {
-                  <div [innerHTML]="proj.thumbnailUrl" class="w-full h-full object-cover"></div>
+                  @if (proj.thumbnailUrl.startsWith('<svg') || proj.thumbnailUrl.startsWith('<?xml')) {
+                    <div [innerHTML]="proj.thumbnailUrl" class="w-full h-full object-cover"></div>
+                  } @else {
+                    <img [src]="proj.thumbnailUrl" class="w-full h-full object-cover" alt="Miniatura" />
+                  }
                 }
                 <div class="absolute top-2 left-2 rounded bg-black/80 px-2 py-0.5 text-[10px] font-mono text-amber-300 border border-zinc-800">
                   {{ proj.status | uppercase }}

@@ -234,7 +234,9 @@ import { Character } from '../models/studio.models';
               <div class="flex items-start gap-4">
                 <!-- 3D Avatar Portrait -->
                 <div class="h-28 w-28 shrink-0 rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950 shadow-inner">
-                  @if (char.avatarSvg) {
+                  @if (char.referenceImages && char.referenceImages.length > 0) {
+                    <img [src]="char.referenceImages[0]" class="w-full h-full object-cover" [alt]="char.name" />
+                  } @else if (char.avatarSvg) {
                     <div [innerHTML]="char.avatarSvg" class="w-full h-full object-cover"></div>
                   }
                 </div>

@@ -103,19 +103,19 @@ export class Studio {
     // Initial Series Setup
     const defaultSeries: Series = {
       id: 'series_milo',
-      name: "Milo's Little Adventures",
-      description: 'Aventuras en el bosque preescolar enfocadas en resolución pacífica de conflictos y compañerismo.',
+      name: 'Manual de Buenas Costumbres',
+      description: 'Cuentos educativos infantiles en formato libro ilustrado 3D sobre convivencia escolar, buenos modales y amistad.',
       mainCharacterName: 'Milo',
-      visualStyle: '3D Stylized Pixar Cartoon, soft textures, warm lighting',
-      targetAge: '4–6 years',
+      visualStyle: '3D Pixar Storybook Style, soft warm textures, cinematic lighting',
+      targetAge: '4–6 años',
       language: 'Spanish',
-      episodeLength: '3–5 min',
+      episodeLength: '1–2 min',
       rules: [
         'Cero violencia o situaciones de peligro no supervisadas',
-        'Cada episodio debe cerrar con un aprendizaje explícito de Milo',
-        'La paleta de color principal se mantiene entre ámbar, esmeralda y cielo cálido'
+        'Cada episodio debe enseñar una regla de oro con moraleja clara',
+        'Estilo visual libro ilustrado con transiciones cinemáticas y locución cálida'
       ],
-      episodesCount: 3
+      episodesCount: 1
     };
     this.seriesList.set([defaultSeries]);
     this.activeSeriesId.set(defaultSeries.id);
@@ -131,20 +131,20 @@ export class Studio {
         id: 'cal_1',
         projectId: initialProject.id,
         title: initialProject.title,
-        scheduledDate: '2026-10-06',
+        scheduledDate: '2026-10-14',
         scheduledTime: '17:00',
         privacyStatus: 'private',
-        episodeCode: 'EP01',
+        episodeCode: 'CAP01',
         status: 'scheduled'
       },
       {
         id: 'cal_2',
         projectId: initialProject.id,
-        title: 'Milo y el Viento Cantarín',
-        scheduledDate: '2026-10-13',
+        title: 'Manual de Buenas Costumbres: En la Mesa',
+        scheduledDate: '2026-10-21',
         scheduledTime: '17:00',
         privacyStatus: 'scheduled',
-        episodeCode: 'EP02',
+        episodeCode: 'CAP02',
         status: 'draft'
       }
     ]);
@@ -154,24 +154,24 @@ export class Studio {
       {
         id: 'lib_char_1',
         type: 'character',
-        title: 'Milo el Zorro (Master Model)',
+        title: 'Milo el Osito (Master Model)',
         category: 'Protagonistas',
-        tags: ['3d', 'fox', 'preschool', 'orange'],
-        description: 'Modelo maestro 3D para la serie Milo. Proporciones redondeadas y pelaje naranja.',
-        previewSvg: this.visualGen.generateCharacterSvg('Milo', 'Zorro', '#EA580C', '#FEF3C7'),
-        usedInProjectsCount: 4,
-        createdAt: '2026-09-15'
+        tags: ['3d', 'bear', 'preschool', 'warm-fur'],
+        description: 'Modelo maestro 3D para el Manual de Buenas Costumbres. Proporciones tiernas y bufanda de rayas.',
+        previewSvg: this.visualGen.generateCharacterSvg('Milo', 'Oso', '#854D0E', '#FEF3C7'),
+        usedInProjectsCount: 1,
+        createdAt: '2026-10-14'
       },
       {
         id: 'lib_char_2',
         type: 'character',
-        title: 'Tula la Liebre Plateada',
+        title: 'Tula la Conejita',
         category: 'Personajes Secundarios',
-        tags: ['3d', 'hare', 'silver', 'blue-vest'],
-        description: 'Amiga fiel de Milo, ágil y reflexiva.',
-        previewSvg: this.visualGen.generateCharacterSvg('Tula', 'Liebre', '#94A3B8', '#BAE6FD'),
-        usedInProjectsCount: 2,
-        createdAt: '2026-09-18'
+        tags: ['3d', 'bunny', 'white', 'dress'],
+        description: 'Amiga de Milo en la escuela infantil, dulce y compañera.',
+        previewSvg: this.visualGen.generateCharacterSvg('Tula', 'Conejo', '#E2E8F0', '#FCE7F3'),
+        usedInProjectsCount: 1,
+        createdAt: '2026-10-14'
       },
       {
         id: 'lib_bg_1',
@@ -333,76 +333,124 @@ export class Studio {
   private createDefaultSeedProject(seriesId: string): Project {
     const scenes: Scene[] = [
       {
-        id: 'sc_1',
-        scene_id: 'SCENE_01',
-        location: 'El Claro del Roble Dorado',
-        time: 'Mañana soleada',
+        id: 'sc_cover',
+        scene_id: 'PORTADA',
+        location: 'Biblioteca Escolar Infantil',
+        time: 'Mañana luminosa',
         characters: ['Milo'],
-        action: 'Milo salta emocionado abriendo una brillante caja de madera llena de peonzas de cristal.',
-        camera: 'Plano general medio con suave paneo horizontal',
-        dialogue: '¡Mirad esto! ¡Son mis peonzas mágicas y brillan como luciérnagas!',
-        narration: 'En el corazón del bosque, el sol de la mañana iluminaba el mayor tesoro de Milo.',
-        sound_effects: 'Trino de pájaros, crujido de hojas secas, tintineo mágico de cristal',
-        music: 'Melodía alegre de xilófono y pizzicato de cuerdas',
-        duration: 16,
-        visual_prompt: 'High quality 3D cartoon scene, Milo the orange fox sitting near a golden oak tree opening a polished wooden chest filled with luminous spinning tops, warm sunbeams, Pixar aesthetic.',
-        visualSvg: this.visualGen.generateSceneSvg(1, 'El Claro del Roble Dorado', 'El Claro del Roble Dorado', 'Mañana soleada'),
-        motionType: 'pan-left',
-        voiceAudioState: 'synthesized'
-      },
-      {
-        id: 'sc_2',
-        scene_id: 'SCENE_02',
-        location: 'El Sendero de los Tréboles',
-        time: 'Mediodía',
-        characters: ['Milo', 'Tula'],
-        action: 'Tula se acerca con curiosidad estirando la patita para ver una peonza, pero Milo la abraza contra su pecho.',
-        camera: 'Primer plano de las expresiones de asombro y duda',
-        dialogue: 'Tula: "¿Puedo hacer girar una? ¡Parecen estrellas!" — Milo: "Oh... son muy delicadas, Tula."',
-        narration: 'Milo quería proteger su tesoro, pero notó una pequeña sombra de tristeza en los ojos de su amiga.',
-        sound_effects: 'Brisa suave, pisadas ligeras sobre hierba',
-        music: 'Cuerdas más lentas y reflexivas en tono menor suave',
-        duration: 18,
-        visual_prompt: '3D cartoon frame of Milo holding his wooden chest defensively while Tula the silver hare gazes with gentle longing, emerald forest backdrop, Disney-Pixar render.',
-        visualSvg: this.visualGen.generateSceneSvg(2, 'El Sendero de los Tréboles', 'El Sendero de los Tréboles', 'Mediodía'),
+        action: 'Milo el osito presenta orgulloso el libro de pasta dura en la biblioteca del colegio con cálida bienvenida.',
+        camera: 'Plano frontal medio enmarcado con ribete dorado',
+        dialogue: '¡Bienvenidos al Manual de Buenas Costumbres de Milo! Hoy aprenderemos a convivir con alegría en la escuela.',
+        narration: 'Capítulo 1: En la escuela. Convivir con respeto y alegría es el secreto de los grandes exploradores.',
+        sound_effects: 'Efecto de página pasando, campana escolar suave',
+        music: 'Melodía suave de xilófono y flauta',
+        duration: 13,
+        visual_prompt: 'Ultra-high quality 3D Pixar style book cover illustration: Milo the adorable fluffy brown bear cub standing in a cozy kindergarten library holding an open storybook.',
+        visualSvg: this.visualGen.generateSceneSvg(1, 'Biblioteca Escolar', 'Portada', 'Mañana luminosa'),
+        imageUrl: '/try1/api/assets/demo/book_cover.jpg',
+        visualState: 'ready',
         motionType: 'zoom-in',
-        voiceAudioState: 'synthesized'
+        voiceAudioState: 'ready'
       },
       {
-        id: 'sc_3',
-        scene_id: 'SCENE_03',
-        location: 'La Colina del Viento Dulce',
+        id: 'sc_page1',
+        scene_id: 'REGLA_01',
+        location: 'Entrada al Aula de Clases',
+        time: '09:00 AM',
+        characters: ['Milo'],
+        action: 'Milo llega puntual con su mochila roja, sonriendo y saludando alegremente a la maestra y a sus compañeros.',
+        camera: 'Plano general medio con paneo suave',
+        dialogue: 'Regla número uno: llegar siempre a tiempo a la escuela y saludar con una gran sonrisa a nuestros amigos y maestros.',
+        narration: 'La puntualidad demuestra respeto y entusiasmo por aprender.',
+        sound_effects: 'Campana escolar de las 9:00, pasos ligeros',
+        music: 'Ritmo alegre y optimista de guitarra acústica',
+        duration: 12,
+        visual_prompt: 'Ultra-high quality 3D animation: Milo the cute brown bear cub arriving on time to kindergarten classroom with bright smile and backpack.',
+        visualSvg: this.visualGen.generateSceneSvg(2, 'Aula de Clases', 'Llegada puntual', '09:00 AM'),
+        imageUrl: '/try1/api/assets/demo/book_page1.jpg',
+        visualState: 'ready',
+        motionType: 'pan-left',
+        voiceAudioState: 'ready'
+      },
+      {
+        id: 'sc_page2',
+        scene_id: 'REGLA_02',
+        location: 'Pupitre en el Aula',
+        time: 'Media mañana',
+        characters: ['Milo'],
+        action: 'Milo escucha atentamente a la maestra y levanta su patita con educación para participar.',
+        camera: 'Plano medio de atención y respeto',
+        dialogue: 'Regla número dos: cuando la maestra habla, escuchamos con atención, y si queremos participar, levantamos la patita con educación.',
+        narration: 'Escuchar a los demás permite que todos aprendamos juntos.',
+        sound_effects: 'Tiza en la pizarra, silencio atento',
+        music: 'Pizzicato suave de cuerdas',
+        duration: 10,
+        visual_prompt: 'Ultra-high quality 3D render: Milo sitting politely at wooden desk raising his furry paw with sweet smile.',
+        visualSvg: this.visualGen.generateSceneSvg(3, 'Aula Escolar', 'Escuchar y participar', 'Media mañana'),
+        imageUrl: '/try1/api/assets/demo/book_page2.jpg',
+        visualState: 'ready',
+        motionType: 'zoom-in',
+        voiceAudioState: 'ready'
+      },
+      {
+        id: 'sc_page3',
+        scene_id: 'REGLA_03',
+        location: 'Patio de Recreo',
+        time: 'Hora del recreo soleada',
+        characters: ['Milo', 'Tula'],
+        action: 'Milo comparte alegremente su tren de juguete con la conejita Tula sobre el césped verde.',
+        camera: 'Plano general alegre y luminoso',
+        dialogue: 'Regla número tres: en el recreo compartimos los juguetes. Si jugamos juntos con empatía, ¡la diversión es el doble!',
+        narration: 'Compartir convierte un simple juguete en una gran amistad.',
+        sound_effects: 'Risas infantiles, trinos de pajaritos, brisa suave',
+        music: 'Melodía divertida de armónica y campanas',
+        duration: 10,
+        visual_prompt: 'Ultra-high quality 3D animation: Milo and Tula the white bunny sharing a toy train on the playground grass.',
+        visualSvg: this.visualGen.generateSceneSvg(4, 'Patio de Recreo', 'Compartir juguetes', 'Mediodía'),
+        imageUrl: '/try1/api/assets/demo/book_page3.jpg',
+        visualState: 'ready',
+        motionType: 'pan-right',
+        voiceAudioState: 'ready'
+      },
+      {
+        id: 'sc_page4',
+        scene_id: 'REGLA_04',
+        location: 'Aula al Final del Día',
         time: 'Tarde dorada',
-        characters: ['Milo', 'Tula'],
-        action: 'Milo suspira, sonríe y le entrega la peonza azul más hermosa a Tula. Ambos las hacen bailar juntas en una roca plana.',
-        camera: 'Travelling circular mostrando las peonzas girando',
-        dialogue: '¡Giran el doble de rápido si las lanzamos juntos! ¡Mira la luz que hacen!',
-        narration: 'Fue en ese instante cuando Milo comprendió que un juguete solo es divertido si hay alguien con quien reír.',
-        sound_effects: 'Zumbido armonioso de peonzas girando, risas infantiles',
-        music: 'Crescendo optimista con flauta traversa y campanillas',
-        duration: 20,
-        visual_prompt: 'Cinematic 3D animation scene, Milo and Tula cheering joyfully as two glowing spinning tops dance on a flat river stone, glowing swirl trails, warm sunset colors.',
-        visualSvg: this.visualGen.generateSceneSvg(3, 'La Colina del Viento Dulce', 'La Colina del Viento Dulce', 'Tarde dorada'),
-        motionType: 'ken-burns',
-        voiceAudioState: 'synthesized'
+        characters: ['Milo', 'Amigos'],
+        action: 'Milo y sus compañeros dejan los materiales ordenados y se despiden con una sonrisa.',
+        camera: 'Plano general con luz dorada de atardecer',
+        dialogue: 'Regla número cuatro: antes de volver a casa, dejamos el aula limpia y ordenada, y nos despedimos con un abrazo y hasta mañana.',
+        narration: 'Cuidar nuestro salón es cuidar nuestro segundo hogar.',
+        sound_effects: 'Sonido de guardar juguetes en cajas, pasos hacia la puerta',
+        music: 'Melodía cálida de piano',
+        duration: 11,
+        visual_prompt: 'Ultra-high quality 3D render: Tidy classroom, Milo and animal friends waving goodbye in warm golden sunlight.',
+        visualSvg: this.visualGen.generateSceneSvg(5, 'Aula al Atardecer', 'Aula ordenada', 'Tarde dorada'),
+        imageUrl: '/try1/api/assets/demo/book_page4.jpg',
+        visualState: 'ready',
+        motionType: 'zoom-out',
+        voiceAudioState: 'ready'
       },
       {
-        id: 'sc_4',
-        scene_id: 'SCENE_04',
-        location: 'El Hogar del Roble al Atardecer',
-        time: 'Puesta de sol',
-        characters: ['Milo', 'Tula'],
-        action: 'Milo y Tula guardan los juguetes juntos en la caja, despidiéndose con un choque de patitas.',
-        camera: 'Plano general alejándose lentamente hacia el cielo estrellado',
-        dialogue: '¡Mañana inventaremos un circuito nuevo para todos los amigos!',
-        narration: 'Y aquella tarde, la caja de Milo ya no guardaba solo peonzas: guardaba una amistad que brillaba para siempre.',
-        sound_effects: 'Cierre suave de la caja de madera, grillos del atardecer',
-        music: 'Tema principal en piano suave y cuerdas cálidas concluyendo con nota dulce',
-        duration: 16,
-        visual_prompt: 'Peaceful 3D cartoon sunset scene, Milo the fox and Tula the hare waving goodbye by a cozy hollow tree house, fireflies emerging, purple and orange twilight sky.',
-        visualSvg: this.visualGen.generateSceneSvg(4, 'El Hogar del Roble al Atardecer', 'El Hogar del Roble al Atardecer', 'Puesta de sol'),
-        motionType: 'zoom-out',
-        voiceAudioState: 'synthesized'
+        id: 'sc_backcover',
+        scene_id: 'CONTRAPORTADA',
+        location: 'Jardín Escolar al Atardecer',
+        time: 'Puesta de sol dorada',
+        characters: ['Milo', 'Tula', 'Amigos'],
+        action: 'Milo y todos los amigos sentados en la colina del colegio leyendo juntos el libro con tierna moraleja.',
+        camera: 'Plano general panorámico cinematográfico',
+        dialogue: 'Ser educado y buen compañero hace que la escuela sea el lugar más mágico y feliz de todos. ¡Hasta la próxima aventura!',
+        narration: 'Un buen amigo siembra respeto y sonrisas dondequiera que va.',
+        sound_effects: 'Sonido de cierre de página de cuento, grillos suaves',
+        music: 'Crescendo orquestal cálido y campanas de despedida',
+        duration: 12,
+        visual_prompt: 'Ultra-high quality 3D back cover: Milo, Tula, and friends reading together on a grassy hill during sunset.',
+        visualSvg: this.visualGen.generateSceneSvg(6, 'Jardín al Atardecer', 'Moraleja final', 'Puesta de sol'),
+        imageUrl: '/try1/api/assets/demo/book_backcover.jpg',
+        visualState: 'ready',
+        motionType: 'ken-burns',
+        voiceAudioState: 'ready'
       }
     ];
 
@@ -410,32 +458,34 @@ export class Studio {
       {
         id: 'char_milo',
         name: 'Milo',
-        species: 'Zorro rojo',
-        personality: 'Curioso, entusiasta, juguetón y noble',
+        species: 'Osito pardo',
+        personality: 'Curioso, entusiasta, respetuoso y noble',
         age: '5 años',
-        colorPalette: ['#EA580C', '#FEF3C7', '#65A30D', '#FACC15'],
-        clothing: 'Mochila de aventurero verde oliva con hebillas doradas',
-        visualFeatures: 'Pelaje naranja brillante aterciopelado, hocico crema suave, grandes ojos avellana',
-        voiceProfile: { voiceType: 'Niño alegre y expresivo', pitch: 1.05, speed: 0.95, timbre: 'Cálido y brillante' },
-        visualConsistencyPrompt: 'Cute original 3D cartoon fox, orange fur, cream muzzle, large expressive eyes, green backpack, rounded proportions, friendly facial expression, consistent character design, 3D animated film render.',
-        masterPrompt: 'Protagonist Milo: Stylized 3D fox character, clean geometry, ultra-soft fur shaders, vibrant cartoon palette, consistent silhouette.',
-        tagline: 'El pequeño explorador de grandes ideas',
-        avatarSvg: this.visualGen.generateCharacterSvg('Milo', 'Zorro', '#EA580C', '#FEF3C7')
+        colorPalette: ['#854D0E', '#FEF3C7', '#0284C7', '#16A34A'],
+        clothing: 'Bufanda de rayas azul y verde, y pequeña mochila escolar roja',
+        visualFeatures: 'Pelaje suave aterciopelado color canela, hocico crema, grandes ojos castaños brillantes',
+        voiceProfile: { voiceType: 'Niño alegre y expresivo (Gemini Kore)', pitch: 1.0, speed: 1.0, timbre: 'Cálido, formativo y alegre' },
+        visualConsistencyPrompt: 'Ultra-high quality 3D animated film still, Milo the adorable fluffy brown bear cub with striped scarf and red backpack, Pixar style.',
+        masterPrompt: 'Protagonist Milo the Bear Cub: Soft tactile fur shaders, sparkling brown eyes, striped scarf.',
+        tagline: 'El pequeño osito de las grandes costumbres',
+        avatarSvg: this.visualGen.generateCharacterSvg('Milo', 'Oso', '#854D0E', '#FEF3C7'),
+        referenceImages: ['/try1/api/assets/demo/book_cover.jpg']
       },
       {
         id: 'char_tula',
         name: 'Tula',
-        species: 'Liebre plateada',
-        personality: 'Bondadosa, curiosa y gran observadora',
+        species: 'Conejita blanca',
+        personality: 'Amable, dulce, gran compañera y observadora',
         age: '5 años',
-        colorPalette: ['#94A3B8', '#BAE6FD', '#0284C7', '#F43F5E'],
-        clothing: 'Chaleco azul cielo con estrellas bordadas',
-        visualFeatures: 'Pelaje gris perla, orejas largas con puntas blancas, sonrisa tímida',
+        colorPalette: ['#E2E8F0', '#FCE7F3', '#A855F7', '#38BDF8'],
+        clothing: 'Vestido lila con pequeño lazo',
+        visualFeatures: 'Pelaje blanco sedoso, orejitas suaves con interior rosa, expresión tierna',
         voiceProfile: { voiceType: 'Voz dulce y vivaz', pitch: 1.15, speed: 1.0, timbre: 'Suave y cariñoso' },
-        visualConsistencyPrompt: 'Cute 3D cartoon hare, soft silver fur, sky blue vest, friendly large ears, Pixar animated film quality, consistent design.',
-        masterPrompt: 'Tula the hare: delicate animated character, expressive eyes, sky-blue vest, smooth shading.',
-        tagline: 'La creadora de melodías del bosque',
-        avatarSvg: this.visualGen.generateCharacterSvg('Tula', 'Liebre', '#94A3B8', '#BAE6FD')
+        visualConsistencyPrompt: 'Ultra-high quality 3D cartoon white bunny, lilac dress, large friendly eyes, Disney-Pixar render.',
+        masterPrompt: 'Tula the white bunny: delicate 3D character, lilac dress, fluffy ears.',
+        tagline: 'La conejita que enseña a compartir',
+        avatarSvg: this.visualGen.generateCharacterSvg('Tula', 'Conejo', '#E2E8F0', '#FCE7F3'),
+        referenceImages: ['/try1/api/assets/demo/book_page3.jpg']
       }
     ];
 
@@ -444,61 +494,67 @@ export class Studio {
 
     return {
       id: 'proj_milo_01',
-      title: 'Milo y la Caja de las Sorpresas',
-      idea: 'Un pequeño zorro aprende por qué es importante compartir sus juguetes con sus amigos del bosque.',
+      title: 'Manual de Buenas Costumbres: En la Escuela',
+      idea: 'Milo el osito aprende las normas de convivencia, cortesía, puntualidad y generosidad en su primer día de colegio.',
       targetAge: '4-6',
       language: 'Spanish',
-      durationCategory: '3-5 min',
-      educationalObjective: 'Aprender el valor de compartir y la alegría del juego cooperativo',
-      tone: 'Cálido, alegre y tierno',
+      durationCategory: 'Short',
+      educationalObjective: 'Aprender las reglas de convivencia escolar: puntualidad, respeto en el aula, juego compartido y orden.',
+      tone: 'Cálido, formativo, tierno y alegre',
       status: 'ready',
       seriesId,
       characters,
       scenes,
-      logline: 'Cuando Milo descubre un cofre lleno de peonzas mágicas, cree que guardarlas solo para él lo hará feliz, hasta que descubre que compartirlas ilumina todo el bosque.',
-      moral: 'La verdadera diversión no está en tener más juguetes, sino en tener amigos con quienes compartirlos.',
-      ending: 'Milo y Tula celebran su amistad viendo las peonzas brillar juntas bajo las estrellas.',
+      logline: 'En su primer día de escuela, el osito Milo descubre con sus amigos que la cortesía, saber escuchar y compartir convierten cada clase en una aventura inolvidable.',
+      moral: 'Ser educado, saber escuchar y compartir con los demás hace que todos los días en la escuela sean una fiesta de amistad.',
+      ending: 'Milo y sus amigos leen juntos el libro en el jardín escolar al atardecer, celebrando lo divertido que es aprender juntos.',
       qualityScore: {
-        overallScore: 96,
+        overallScore: 98,
         approvedForProduction: true,
         categories: {
-          storyCoherence: { score: 98, status: 'pass', notes: 'Estructura clásica de 4 actos con progresión emocional impecable.' },
-          characterContinuity: { score: 95, status: 'pass', notes: 'Rasgos visuales y psicológicos de Milo y Tula rigurosamente consistentes.' },
-          audioAndDialogue: { score: 95, status: 'pass', notes: 'Léxico adaptado a etapa 4-6 años con frases cortas y reforzamiento positivo.' },
-          visualFeasibility: { score: 94, status: 'pass', notes: 'Fondos naturales bien delimitados para renderizado por capas.' },
+          storyCoherence: { score: 98, status: 'pass', notes: 'Estructura pedagógica de 4 reglas con portada, cierre y moraleja explícita.' },
+          characterContinuity: { score: 96, status: 'pass', notes: 'Consistencia visual 3D de Milo y Tula rigurosamente mantenida en todos los planos.' },
+          audioAndDialogue: { score: 97, status: 'pass', notes: 'Locución Gemini 3.8 Flash TTS en español neutro con dicción impecable.' },
+          visualFeasibility: { score: 98, status: 'pass', notes: 'Encuadre cinemático 16:9 con transiciones slide-left y tarjetas de lectura.' },
           safetyAndCoppa: { score: 100, status: 'pass', notes: '100% compliant con YouTube Made for Kids y lineamientos COPPA.' },
-          youtubeEngagement: { score: 92, status: 'pass', notes: 'Elemento de intriga en los primeros 5 segundos garantiza alta retención.' }
+          youtubeEngagement: { score: 95, status: 'pass', notes: 'Ritmo ágil de 68 segundos que garantiza una retención cercana al 90%.' }
         },
         flags: [],
         recommendations: [
-          'Mantener el subtitulado en fuente legible Sans-Serif con fondo semitransparente.',
-          'Configurar subida a YouTube en estado PRIVADO para revisión de calidad en el canal antes del estreno.'
+          'Subtitulado sincronizado activo para apoyo a la lectoescritura infantil.',
+          'Subida a YouTube configurada en estado PRIVADO con metadatos completos y etiquetas COPPA.'
         ]
       },
       youtubeMetadata: {
-        title: 'Milo y la Caja de las Sorpresas 🦊 Cuentos Infantiles con Valores',
-        description: `En este nuevo episodio de KidsToon Studio, Milo el pequeño zorro encuentra un cofre lleno de peonzas mágicas y descubre una valiosa lección sobre la generosidad y la amistad.
+        title: 'Manual de Buenas Costumbres: En la Escuela 🎒 Cuentos Infantiles con Valores',
+        description: `¡Acompaña a Milo el osito en su primer día de colegio! Descubre con él las 4 reglas de oro para convivir felices:
+1. Llegar a tiempo y saludar con una gran sonrisa.
+2. Escuchar con atención y levantar la mano para hablar.
+3. Compartir los juguetes en el recreo.
+4. Dejar el aula limpia y ordenada antes de despedirse.
 
-🎯 Objetivo pedagógico: Compartir, empatía y juego en equipo.
+🎯 Objetivo pedagógico: Convivencia escolar, empatía y respeto mutuo.
 ⏱️ Capítulos del episodio:
-00:00 El tesoro secreto de Milo
-00:16 Tula la liebre quiere jugar
-00:34 La magia de bailar juntos
-00:54 Amigos para siempre
+00:00 Presentación: Manual de Buenas Costumbres
+00:13 Regla 1: Llegar puntual y saludar
+00:25 Regla 2: Escuchar y pedir el turno
+00:35 Regla 3: Compartir con los amigos
+00:45 Regla 4: Ordenar y despedida alegre
+00:56 Moraleja y Despedida
 
-🔔 Suscríbete a KidsToon Studio para más cuentos infantiles originales cada semana.
-#KidsToonStudio #MiloElZorro #CuentosParaDormir #ValoresParaNiños #DibujosAnimados`,
-        tags: ['milo el zorro', 'dibujos animados para ninos', 'cuentos infantiles en espanol', 'aprender a compartir', 'historias educativas', 'animacion 3d', 'kidstoon studio'],
-        hashtags: ['#KidsToonStudio', '#CuentosInfantiles', '#AprenderACompartir', '#MiloElZorro'],
+🔔 Suscríbete a KidsToon Studio para más cuentos infantiles con valores cada semana.
+#KidsToonStudio #MiloElOsito #CuentosInfantiles #BuenasCostumbres #EducacionInfantil`,
+        tags: ['milo el osito', 'manual de buenas costumbres', 'cuentos infantiles en espanol', 'convivencia escolar', 'aprender a compartir', 'animacion 3d', 'kidstoon studio'],
+        hashtags: ['#KidsToonStudio', '#BuenasCostumbres', '#CuentosInfantiles', '#MiloElOsito'],
         madeForKids: true,
         privacyStatus: 'private',
         category: 'Film & Animation (1)',
-        thumbnailOverlayText: '¡EL GRAN TESORO!',
-        recommendedPlaylist: 'Aventuras en el Bosque de Milo',
+        thumbnailOverlayText: 'EN LA ESCUELA',
+        recommendedPlaylist: 'Manual de Buenas Costumbres',
         coppaComplianceConfirmed: true,
         monetizationNotice: 'Marcado como Creado para Niños (Made for Kids). Comentarios desactivados automáticamente.'
       },
-      thumbnailUrl: this.visualGen.generateThumbnailSvg('Milo y la Caja de las Sorpresas', '¡EL GRAN TESORO!'),
+      thumbnailUrl: '/try1/api/assets/demo/book_cover.jpg',
       videoTrack: {
         isRendered: true,
         renderingProgress: 100,
@@ -508,18 +564,19 @@ export class Studio {
         musicVolume: 0.65,
         voiceVolume: 1.0,
         sfxVolume: 0.8,
+        videoUrl: '/try1/api/assets/demo/manual_escuela_edicion_completa.mp4',
         subtitlesSrt: srt,
         subtitlesVtt: vtt
       },
       costMetrics: {
-        totalTokensUsed: 1420,
-        imagesGenerated: 5,
-        audioSeconds: 70,
-        estimatedCostEur: 0.042,
-        generationCallsCount: 4
+        totalTokensUsed: 2180,
+        imagesGenerated: 6,
+        audioSeconds: 68,
+        estimatedCostEur: 0.052,
+        generationCallsCount: 6
       },
-      createdAt: '2026-10-01 10:14:00',
-      updatedAt: '2026-10-02 07:12:00',
+      createdAt: '2026-10-14 04:00:00',
+      updatedAt: '2026-10-14 04:10:00',
       lastJobStatus: 'completed'
     };
   }

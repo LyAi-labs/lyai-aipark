@@ -404,11 +404,17 @@ import { Scene } from '../models/studio.models';
 export class AnimationEditorView implements OnDestroy {
   studio = inject(Studio);
 
-  viewMode = signal<'animation' | 'video'>('animation');
+  viewMode = signal<'animation' | 'video'>(this.studio.activeProject()?.videoTrack?.videoUrl ? 'video' : 'animation');
   currentSceneIndex = signal<number>(0);
   isPlaying = signal<boolean>(false);
   playheadSeconds = signal<number>(0);
   private timerInterval: any = null;
+
+  constructor() {
+    if (this.studio.activeProject()?.videoTrack?.videoUrl) {
+      this.viewMode.set('video');
+    }
+  }
 
   subtitlesVttBlobUrl(): string | undefined {
     const vtt = this.studio.activeProject()?.videoTrack?.subtitlesVtt;
