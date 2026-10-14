@@ -1,0 +1,54 @@
+name: aipark
+
+services:
+  aipark-landing:
+    image: nginx:alpine
+    container_name: aipark-landing
+    restart: unless-stopped
+    volumes:
+      - ./landing:/usr/share/nginx/html:ro
+    networks: [traefik_traefik]
+
+  aipark-try1-db:
+    image: postgres:16-alpine
+    container_name: aipark-try1-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aipark
+      POSTGRES_PASSWORD: ${TRY1_DB_PASSWORD}
+      POSTGRES_DB: aipark_try1
+    volumes:
+      - aipark_try1_pgdata:/var/lib/postgresql/data
+    networks: [aipark_try1_net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aipark -d aipark_try1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  aipark-try1:
+    build:
+      context: ./versions/try1
+    container_name: aipark-try1
+    restart: unless-stopped
+    environment:
+      PORT: 4000
+      NODE_ENV: production
+      DATABASE_URL: postgresql://aipark:${TRY1_DB_PASSWORD}@aipark-try1-db:5432/aipark_try1?schema=public
+      GEMINI_API_KEY: ${GEMINI_API_KEY_TRY1:-${GEMINI_API_KEY:-}}
+      JWT_SECRET: ${TRY1_JWT_SECRET}
+      SESSION_SECRET: ${TRY1_SESSION_SECRET}
+      APP_URL: https://aipark.lyai.online/try1
+    depends_on:
+      aipark-try1-db:
+        condition: service_healthy
+    networks: [aipark_try1_net, traefik_traefik]
+
+networks:
+  traefik_traefik:
+    external: true
+  aipark_try1_net:
+    driver: bridge
+
+volumes:
+  aipark_try1_pgdata:

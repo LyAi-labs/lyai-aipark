@@ -6,6 +6,7 @@
 
 # Compiled output
 /dist
+dist/
 /tmp
 /out-tsc
 /bazel-out
@@ -45,3 +46,4 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+routes.yml.bak-*

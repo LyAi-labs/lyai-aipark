@@ -510,6 +510,7 @@ app.get('/api/cost-summary', (req, res) => {
  * Serve static files from /browser
  */
 app.use(
+  '/main',
   express.static(browserDistFolder, {
     maxAge: '1y',
     index: false,
